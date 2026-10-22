@@ -70,12 +70,31 @@ final readonly class ExperienceDto {
 			location: trim( (string) ( $raw['googleAddress'] ?? $raw['location'] ?? '' ) ),
 			meetingPoint: trim( (string) ( $translation['location'] ?? $translation['meetingPoint'] ?? $raw['meetingPoint'] ?? '' ) ),
 			registrationDeadline: (string) ( $raw['registrationDeadline'] ?? '' ),
-			minParticipants: isset( $raw['minParticipants'] ) ? (int) $raw['minParticipants'] : null,
-			maxParticipants: isset( $raw['maxParticipants'] ) ? (int) $raw['maxParticipants'] : null,
-			duration: isset( $raw['duration'] ) ? (int) $raw['duration'] : null,
+			minParticipants: self::toNullableInt( $raw['minParticipants'] ?? null ),
+			maxParticipants: self::toNullableInt( $raw['maxParticipants'] ?? null ),
+			duration: self::toNullableInt( $raw['duration'] ?? null ),
 			durationUnit: (string) ( $raw['durationUnit'] ?? 'min' ),
 			events: $events,
 		);
+	}
+
+	/**
+	 * Cast an API value to int, or null when it is missing, non-numeric or
+	 * outside the int range. PHP 8.5 warns on (int) casts of floats that are
+	 * not representable as int (NAN, INF, > PHP_INT_MAX).
+	 */
+	private static function toNullableInt( mixed $value ): ?int {
+		if ( ! is_numeric( $value ) ) {
+			return null;
+		}
+
+		$number = (float) $value;
+
+		if ( ! is_finite( $number ) || $number >= PHP_INT_MAX || $number < PHP_INT_MIN ) {
+			return null;
+		}
+
+		return (int) $value;
 	}
 
 	/**

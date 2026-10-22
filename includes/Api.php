@@ -52,7 +52,7 @@ final readonly class Api {
 	 *   page_size?: int,
 	 * } $args Optional parameters.
 	 *
-	 * @return array|WP_Error Decoded JSON array on success, WP_Error on failure.
+	 * @return array<string, mixed>|WP_Error Decoded JSON array on success, WP_Error on failure.
 	 */
 	public function fetch_experiences( string $stream_ids, array $args = [] ): array|WP_Error {
 		if ( '' === trim( $stream_ids ) ) {
@@ -78,7 +78,7 @@ final readonly class Api {
 	 *
 	 * @param bool $only_public When true, only public streams are returned.
 	 *
-	 * @return array|WP_Error
+	 * @return array<string, mixed>|WP_Error
 	 */
 	public function fetch_streams( bool $only_public = false ): array|WP_Error {
 		if ( '' === $this->hotel_code ) {
@@ -113,6 +113,9 @@ final readonly class Api {
 	 *   call. Only in wp-admin (e.g. the settings page's connection check,
 	 *   or a block-editor preview) is a blocking call still made, since that
 	 *   is a deliberate, user-initiated check rather than a visitor page load.
+	 *
+	 * @param array<string, string> $params
+	 * @return array<string, mixed>|WP_Error
 	 */
 	private function cached_get( string $cache_key, string $path, array $params ): array|WP_Error {
 		$stale = get_transient( $cache_key );
@@ -143,6 +146,8 @@ final readonly class Api {
 
 	/**
 	 * Persist a successful API response with stale + fresh transients.
+	 *
+	 * @param array<string, mixed> $data
 	 */
 	private function store_cache( string $cache_key, array $data ): void {
 		$fresh_ttl = (int) apply_filters( 'giggle_wp_cache_ttl', HOUR_IN_SECONDS );
@@ -154,6 +159,8 @@ final readonly class Api {
 
 	/**
 	 * Schedule a single WP-Cron event to refresh the cache in the background.
+	 *
+	 * @param array<string, string> $params
 	 */
 	private function schedule_background_refresh( string $cache_key, string $path, array $params ): void {
 		$args = [ $cache_key, $path, $params ];
@@ -169,6 +176,8 @@ final readonly class Api {
 	/**
 	 * WP-Cron callback: re-fetch and store a single cache entry.
 	 * Called via the giggle_wp_cache_refresh action.
+	 *
+	 * @param array<string, string> $params
 	 */
 	public static function handle_cache_refresh( string $cache_key, string $path, array $params ): void {
 		$allowed_paths = [
@@ -190,7 +199,8 @@ final readonly class Api {
 	/**
 	 * Execute a wp_remote_get() call and decode JSON.
 	 *
-	 * @return array|WP_Error
+	 * @param array<string, string> $params
+	 * @return array<string, mixed>|WP_Error
 	 */
 	private function remote_get( string $path, array $params ): array|WP_Error {
 		if ( '' === $this->api_key ) {

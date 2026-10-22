@@ -72,7 +72,7 @@ final class Block {
 		] );
 
 		register_block_type( 'giggle-wp/events', [
-			'api_version'     => 3,
+			'api_version'     => '3',
 			'title'           => __( 'Giggle Events', 'giggle-wp' ),
 			'category'        => 'embed',
 			'icon'            => 'calendar-alt',
@@ -117,7 +117,7 @@ final class Block {
 	/**
 	 * Server-side render callback.
 	 *
-	 * @param array $attrs Block attributes.
+	 * @param array<string, mixed> $attrs Block attributes.
 	 * @return string HTML output.
 	 */
 	public static function render( array $attrs ): string {

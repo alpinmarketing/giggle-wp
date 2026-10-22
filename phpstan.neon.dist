@@ -3,9 +3,12 @@ includes:
 
 parameters:
     level: 8
+    phpVersion: 80500
     paths:
         - giggle-wp.php
         - includes
         - templates
+    bootstrapFiles:
+        - phpstan-bootstrap.php
     scanFiles:
         - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php

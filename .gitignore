@@ -26,3 +26,7 @@ build-zip.sh
 
 # WordPress development
 *.log
+
+# Composer (dev tooling only, nothing shipped)
+vendor/
+composer.lock

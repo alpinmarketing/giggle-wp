@@ -183,8 +183,7 @@ echo wp_json_encode( $jsonld_items, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON
 					<h3 class="giggle-event__title"><?php echo esc_html( $experience->title ); ?></h3>
 
 					<?php
-					$first_event = $experience->events[0] ?? null;
-					$start       = $first_event?->startDate ?? '';
+					$start = $experience->events[0]->startDate ?? '';
 					if ( $start ) :
 					?>
 					<p class="giggle-event__date">
