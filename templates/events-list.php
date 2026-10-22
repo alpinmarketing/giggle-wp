@@ -22,25 +22,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Collect schema.org JSON-LD objects for output in <head> (or inline).
 // -------------------------------------------------------------------------
 
-$jsonld_items = [];
+$jsonld_items  = [];
+$site_timezone = wp_timezone();
 
 foreach ( $experiences as $experience ) {
 	if ( [] !== $experience->events ) {
 		// Google requires `location` (with an address) and `startDate` for a
-		// valid Event. The public Giggle API only delivers the free-text meeting
-		// point (`googleAddress` is preferred should the API ever expose it).
-		// Occurrences that cannot be described validly get no markup at all
-		// rather than invalid Event markup or a misleading Product.
-		$address = '' !== $experience->location ? $experience->location : $experience->meetingPoint;
-
-		if ( '' === $address ) {
+		// valid Event. The address comes from the API's `googleAddress` only;
+		// the free-text meeting point ("Rezeption", "Hotellobby") is no address
+		// and is used solely as the Place name. Experiences without an address
+		// get no markup at all rather than invalid Event markup or a misleading
+		// Product.
+		if ( '' === $experience->location ) {
 			continue;
 		}
 
 		$place = [
 			'@type'   => 'Place',
-			'name'    => '' !== $experience->meetingPoint ? $experience->meetingPoint : $address,
-			'address' => $address,
+			'name'    => '' !== $experience->meetingPoint ? $experience->meetingPoint : $experience->location,
+			'address' => $experience->location,
 		];
 
 		foreach ( $experience->events as $event ) {
@@ -54,14 +54,14 @@ foreach ( $experiences as $experience ) {
 				'name'                => $experience->title,
 				'description'         => wp_strip_all_tags( $experience->description ),
 				'url'                 => $experience->url,
-				'startDate'           => $event->startDate,
+				'startDate'           => DateFormatter::toSchemaDate( $event->startDate, $site_timezone ),
 				'eventStatus'         => 'https://schema.org/EventScheduled',
 				'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
 				'location'            => $place,
 			];
 
 			if ( '' !== $event->endDate ) {
-				$ld['endDate'] = $event->endDate;
+				$ld['endDate'] = DateFormatter::toSchemaDate( $event->endDate, $site_timezone );
 			}
 			if ( '' !== $experience->imageUrl ) {
 				$ld['image'] = $experience->imageUrl;
