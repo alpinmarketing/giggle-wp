@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Giggle WP\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/giggle-wp\n"
-"POT-Creation-Date: 2026-12-05T15:57:55+00:00\n"
+"POT-Creation-Date: 2026-12-05T16:07:53+00:00\n"
 "PO-Revision-Date: 2026-12-05 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -223,16 +223,16 @@ msgstr ""
 msgid "Save Settings"
 msgstr "Einstellungen speichern"
 
-#: includes/Settings.php:213
+#: includes/Settings.php:216
 msgid "Giggle API connection failed:"
 msgstr "Verbindung zur Giggle API fehlgeschlagen:"
 
-#: includes/Settings.php:220
+#: includes/Settings.php:223
 msgid "Connected to Giggle API."
 msgstr "Verbunden mit der Giggle-API."
 
 #. translators: %d number of streams found
-#: includes/Settings.php:223
+#: includes/Settings.php:226
 #, php-format
 msgid "%d stream found."
 msgid_plural "%d streams found."
@@ -356,12 +356,12 @@ msgid "Design"
 msgstr "Design"
 
 #: assets/js/giggle-block-editor.js:163
-msgid "Classic"
-msgstr "Klassisch"
-
-#: assets/js/giggle-block-editor.js:164
 msgid "Full image"
 msgstr "Vollbild"
+
+#: assets/js/giggle-block-editor.js:164
+msgid "Classic"
+msgstr "Klassisch"
 
 #: assets/js/giggle-block-editor.js:186
 msgid "Stream IDs: "
