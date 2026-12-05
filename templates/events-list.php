@@ -120,6 +120,8 @@ $time_format  = (string) get_option( 'time_format', 'H:i' );
 	<h2 class="giggle-events__title"><?php echo esc_html( $block_title ); ?></h2>
 	<?php endif; ?>
 
+	<div class="giggle-events__viewport">
+
 	<ul class="giggle-events__list">
 
 		<?php foreach ( $experiences as $experience ) :
@@ -230,6 +232,17 @@ $time_format  = (string) get_option( 'time_format', 'H:i' );
 		<?php endforeach; ?>
 
 	</ul><!-- .giggle-events__list -->
+
+	<?php if ( 'carousel' === $layout ) : ?>
+	<?php // Edge chevron over the peeking card; duplicate of the "next" arrow, so hidden from assistive tech. ?>
+	<button class="giggle-events__edge-next is-disabled" type="button" tabindex="-1" aria-hidden="true" disabled>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+			<polyline points="9 6 15 12 9 18"></polyline>
+		</svg>
+	</button>
+	<?php endif; ?>
+
+	</div><!-- .giggle-events__viewport -->
 
 	<?php if ( 'carousel' === $layout ) : ?>
 	<div class="giggle-events__arrows">
