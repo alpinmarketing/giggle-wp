@@ -21,7 +21,7 @@ A WordPress plugin that embeds [Giggle.tips](https://giggle.tips) experiences an
 
 ## Requirements
 
-- WordPress 7.1+
+- WordPress 7.2+
 - PHP 8.5+
 - A [Giggle.tips](https://giggle.tips) account with an API key
 
@@ -39,8 +39,18 @@ git clone https://github.com/alpinmarketing/giggle-wp.git wp-content/plugins/gig
 
 ## Configuration
 
-1. Go to **Settings → Giggle WP** in your WordPress admin.
-2. Enter your **API Key** and **Hotel Code** (e.g. `giggletips`).
+1. Provide the API key outside the database (recommended), either in `wp-config.php`:
+
+   ```php
+   define( 'GIGGLE_WP_API_KEY', 'your-api-key' );
+   ```
+
+   or as environment variable `GIGGLE_WP_API_KEY`. The constant takes precedence over the
+   environment variable; the API key field on the settings page is then hidden.
+2. Go to **Settings → Giggle WP** in your WordPress admin and enter your **Hotel Code** (e.g. `giggletips`).
+   Entering the API key on this page (stored in the database) is still supported for existing
+   installs, but deprecated. The stored key is never printed back into the form; leave the field
+   empty to keep it.
 3. Save settings.
 
 ## Usage

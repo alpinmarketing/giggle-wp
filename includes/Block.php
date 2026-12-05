@@ -11,6 +11,7 @@ declare( strict_types=1 );
 namespace AM\GiggleWp;
 
 use AM\GiggleWp\Dto\ExperienceDto;
+use AM\GiggleWp\Support\ApiArgs;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -39,13 +40,20 @@ final class Block {
 			GIGGLE_WP_VERSION,
 			true
 		);
+		// Loads languages/giggle-wp-<locale>-<md5>.json (built via `wp i18n make-json`).
+		wp_set_script_translations( 'giggle-wp-block-editor', 'giggle-wp', GIGGLE_WP_DIR . 'languages' );
 
-		// Frontend styles — printed inline to avoid an extra request for this small stylesheet.
-		wp_register_style( 'giggle-wp-block', false, [], GIGGLE_WP_VERSION );
-		$block_css = file_get_contents( GIGGLE_WP_DIR . 'assets/css/giggle-block.css' );
-		if ( false !== $block_css ) {
-			wp_add_inline_style( 'giggle-wp-block', $block_css );
-		}
+		// Frontend styles. The `path` data lets core's wp_maybe_inline_styles()
+		// print this small stylesheet inline (below styles_inline_size_limit),
+		// reading the file only when the block is actually enqueued — not on
+		// every request.
+		wp_register_style(
+			'giggle-wp-block',
+			GIGGLE_WP_URL . 'assets/css/giggle-block.css',
+			[],
+			GIGGLE_WP_VERSION
+		);
+		wp_style_add_data( 'giggle-wp-block', 'path', GIGGLE_WP_DIR . 'assets/css/giggle-block.css' );
 
 		// Frontend modal script — deferred so it no longer blocks HTML parsing.
 		wp_register_script(
@@ -75,7 +83,6 @@ final class Block {
 			'api_version'     => '3',
 			'title'           => __( 'Giggle Events', 'giggle-wp' ),
 			'category'        => 'embed',
-			'icon'            => 'calendar-alt',
 			'description'     => __( 'Display Giggle.tips experiences and events on your page.', 'giggle-wp' ),
 			'editor_script'   => 'giggle-wp-block-editor',
 			'style'           => 'giggle-wp-block',
@@ -121,20 +128,35 @@ final class Block {
 	 * @return string HTML output.
 	 */
 	public static function render( array $attrs ): string {
-		$stream_ids        = sanitize_text_field( $attrs['streamIds'] ?? '' );
+		try {
+			return self::render_unsafe( $attrs );
+		} catch ( \Throwable $e ) {
+			// A malformed API payload must never take the page down.
+			wp_trigger_error( __METHOD__, $e->getMessage(), E_USER_WARNING );
+
+			return '';
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $attrs Block attributes.
+	 */
+	private static function render_unsafe( array $attrs ): string {
+		$stream_ids        = ApiArgs::streamIds( is_string( $attrs['streamIds'] ?? null ) ? $attrs['streamIds'] : '' );
 		$allowed_languages = [ '', 'de', 'en', 'es', 'fr', 'it', 'nl', 'nb', 'sk', 'sl', 'sv', 'el', 'ja', 'zh' ];
 		$language          = in_array( $attrs['language'] ?? '', $allowed_languages, true )
 			? (string) ( $attrs['language'] ?? '' )
 			: '';
 		$only_bookable = (bool) ( $attrs['onlyBookable'] ?? true );
-		$date_range    = sanitize_text_field( $attrs['dateRange'] ?? '' );
+		$date_range    = ApiArgs::dateRange( is_string( $attrs['dateRange'] ?? null ) ? $attrs['dateRange'] : '' );
 		$page_size     = max( 1, min( 50, (int) ( $attrs['pageSize'] ?? 10 ) ) );
 		$block_title   = sanitize_text_field( $attrs['title'] ?? '' );
 		$layout        = in_array( $attrs['layout'] ?? '', [ 'carousel', 'grid' ], true )
-			? $attrs['layout']
+			? (string) $attrs['layout']
 			: 'carousel';
 
 		if ( '' === $stream_ids ) {
+			// Also reached when every entered ID was invalid (see ApiArgs::streamIds()).
 			// Show a placeholder only in the editor, nothing on the frontend.
 			if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 				return '<div class="giggle-events giggle-events--placeholder">'

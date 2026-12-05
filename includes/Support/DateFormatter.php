@@ -6,7 +6,6 @@ namespace AM\GiggleWp\Support;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Exception;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,7 +22,7 @@ final class DateFormatter {
 			$dt = new DateTimeImmutable( $iso, new DateTimeZone( 'UTC' ) );
 
 			return $dt->format( 'd.m.Y H:i' );
-		} catch ( Exception ) {
+		} catch ( \Throwable ) {
 			return $iso;
 		}
 	}
@@ -39,7 +38,7 @@ final class DateFormatter {
 			$dt = new DateTimeImmutable( $iso, $timezone );
 
 			return $dt->format( 'Y-m-d\TH:i:00P' );
-		} catch ( Exception ) {
+		} catch ( \Throwable ) {
 			return $iso;
 		}
 	}

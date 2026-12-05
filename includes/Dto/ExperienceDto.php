@@ -4,6 +4,8 @@ declare( strict_types=1 );
 
 namespace AM\GiggleWp\Dto;
 
+use AM\GiggleWp\Support\SafeUrl;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -33,7 +35,21 @@ final readonly class ExperienceDto {
 		public ?int $duration,
 		public string $durationUnit,
 		public array $events,
-	) {}
+	) {
+		// Both URLs end up in href/src attributes (server- and client-side), so
+		// only absolute http(s) URLs are accepted — never javascript:/data: etc.
+		if ( '' !== $imageUrl && SafeUrl::httpOrEmpty( $imageUrl ) !== $imageUrl ) {
+			throw new \InvalidArgumentException( 'ExperienceDto::$imageUrl must be a normalised http(s) URL.' );
+		}
+		if ( '' !== $url && SafeUrl::httpOrEmpty( $url ) !== $url ) {
+			throw new \InvalidArgumentException( 'ExperienceDto::$url must be a normalised http(s) URL.' );
+		}
+		foreach ( $events as $event ) {
+			if ( ! $event instanceof EventOccurrenceDto ) {
+				throw new \InvalidArgumentException( 'ExperienceDto::$events must only contain EventOccurrenceDto.' );
+			}
+		}
+	}
 
 	/**
 	 * Map one raw item from the Giggle API `experience/list` response.
@@ -42,6 +58,7 @@ final readonly class ExperienceDto {
 	 *
 	 * @param array<string, mixed> $raw
 	 */
+	#[\NoDiscard]
 	public static function fromApiItem( array $raw, string $preferredLanguage ): ?self {
 		$translations = is_array( $raw['translations'] ?? null ) ? $raw['translations'] : [];
 		$translation  = self::pickTranslation( $translations, $preferredLanguage );
@@ -63,8 +80,8 @@ final readonly class ExperienceDto {
 		return new self(
 			title: $title,
 			description: (string) ( $translation['description'] ?? '' ),
-			imageUrl: (string) ( $raw['imageUrl'] ?? '' ),
-			url: (string) ( $raw['url'] ?? '' ),
+			imageUrl: SafeUrl::httpOrEmpty( (string) ( $raw['imageUrl'] ?? '' ) ),
+			url: SafeUrl::httpOrEmpty( (string) ( $raw['url'] ?? '' ) ),
 			// The Giggle API delivers the resolved place as `googleAddress`
 			// (e.g. "Mals, Autonome Provinz Bozen - Südtirol, Italien").
 			location: trim( (string) ( $raw['googleAddress'] ?? $raw['location'] ?? '' ) ),

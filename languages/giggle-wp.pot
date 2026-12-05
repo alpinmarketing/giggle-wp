@@ -2,21 +2,21 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Giggle WP 26.9.14.1\n"
+"Project-Id-Version: Giggle WP 26.12.5.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/giggle-wp\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-14T06:57:00+00:00\n"
+"POT-Creation-Date: 2026-12-05T15:45:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: giggle-wp\n"
 
 #. Plugin Name of the plugin
 #: giggle-wp.php
-#: includes/Settings.php:33
+#: includes/Settings.php:36
 msgid "Giggle WP"
 msgstr ""
 
@@ -40,170 +40,182 @@ msgstr ""
 msgid "https://www.alpinmarketing.at"
 msgstr ""
 
-#: includes/Api.php:59
+#: includes/Api.php:75
 msgid "No stream IDs provided."
 msgstr ""
 
-#: includes/Api.php:85
+#: includes/Api.php:100
 msgid "No hotel code configured."
 msgstr ""
 
-#: includes/Api.php:130
+#: includes/Api.php:159
 msgid "Giggle data is warming up in the background."
 msgstr ""
 
-#: includes/Api.php:197
+#: includes/Api.php:254
 msgid "Giggle API key is not configured."
 msgstr ""
 
-#: includes/Api.php:218
+#: includes/Api.php:283
 msgid "Giggle API: authentication failed. Check your API key."
 msgstr ""
 
 #. translators: 1: HTTP status code
-#: includes/Api.php:226
+#: includes/Api.php:291
 #, php-format
 msgid "Giggle API returned HTTP %d."
 msgstr ""
 
-#: includes/Api.php:235
+#: includes/Api.php:300
 msgid "Giggle API returned invalid JSON."
 msgstr ""
 
-#: includes/Block.php:62
+#: includes/Block.php:68
 msgid "Location"
 msgstr ""
 
-#: includes/Block.php:63
+#: includes/Block.php:69
 msgid "Meeting point"
 msgstr ""
 
-#: includes/Block.php:64
+#: includes/Block.php:70
 msgid "Registration deadline"
 msgstr ""
 
-#: includes/Block.php:65
+#: includes/Block.php:71
 msgid "Group size"
 msgstr ""
 
-#: includes/Block.php:66
+#: includes/Block.php:72
 msgid "Duration"
 msgstr ""
 
-#: includes/Block.php:67
+#: includes/Block.php:73
 msgid "persons"
 msgstr ""
 
-#: includes/Block.php:68
+#: includes/Block.php:74
 msgid "up to"
 msgstr ""
 
-#: includes/Block.php:69
+#: includes/Block.php:75
 msgid "from"
 msgstr ""
 
-#: includes/Block.php:70
+#: includes/Block.php:76
 msgid "h"
 msgstr ""
 
-#: includes/Block.php:71
+#: includes/Block.php:77
 msgid "min"
 msgstr ""
 
-#: includes/Block.php:76
-#: assets/js/giggle-block-editor.js:183
+#: includes/Block.php:82
+#: assets/js/giggle-block-editor.js:195
 msgid "Giggle Events"
 msgstr ""
 
-#: includes/Block.php:79
+#: includes/Block.php:84
 msgid "Display Giggle.tips experiences and events on your page."
 msgstr ""
 
-#: includes/Block.php:141
+#: includes/Block.php:161
 msgid "Giggle Events: enter one or more stream IDs in the block settings."
 msgstr ""
 
-#: includes/Block.php:159
+#: includes/Block.php:179
 msgid "Giggle Events: data is loading in the background, refresh shortly."
 msgstr ""
 
 #. translators: error message
-#: includes/Block.php:162
+#: includes/Block.php:182
 #, php-format
 msgid "Giggle API error: %s"
 msgstr ""
 
-#: includes/Block.php:180
+#: includes/Block.php:200
 msgid "No experiences found."
 msgstr ""
 
-#: includes/Settings.php:32
+#: includes/Settings.php:35
 msgid "Giggle WP Settings"
 msgstr ""
 
-#: includes/Settings.php:55
+#: includes/Settings.php:61
 msgid "API Credentials"
 msgstr ""
 
-#: includes/Settings.php:62
+#: includes/Settings.php:68
 msgid "API Key"
 msgstr ""
 
-#: includes/Settings.php:70
+#: includes/Settings.php:76
 msgid "Hotel Code"
 msgstr ""
 
 #. translators: link to Giggle API docs
-#: includes/Settings.php:81
+#: includes/Settings.php:103
 #, php-format
 msgid "Enter your Giggle credentials. You can find your API key and hotel code in the <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Giggle CMS</a>."
 msgstr ""
 
-#: includes/Settings.php:100
-msgid "Your Giggle API key. This key is sent as the api-key request header and is never exposed in the frontend HTML."
+#: includes/Settings.php:118
+msgid "The API key is defined via the GIGGLE_WP_API_KEY constant in wp-config.php."
 msgstr ""
 
-#: includes/Settings.php:118
+#: includes/Settings.php:119
+msgid "The API key is provided via the GIGGLE_WP_API_KEY environment variable."
+msgstr ""
+
+#: includes/Settings.php:137
+msgid "•••••••• (stored — leave empty to keep)"
+msgstr ""
+
+#: includes/Settings.php:142
+msgid "Recommended: define the key in wp-config.php as <code>define( 'GIGGLE_WP_API_KEY', '…' );</code> or as environment variable <code>GIGGLE_WP_API_KEY</code>. Storing it here (in the database) is only supported for backwards compatibility."
+msgstr ""
+
+#: includes/Settings.php:163
 msgid "The unique code from your Giggle WebApp URL — for example, \"giggletips\" from giggle.tips/giggletips."
 msgstr ""
 
-#: includes/Settings.php:145
+#: includes/Settings.php:187
 msgid "Save Settings"
 msgstr ""
 
-#: includes/Settings.php:172
+#: includes/Settings.php:213
 msgid "Giggle API connection failed:"
 msgstr ""
 
-#: includes/Settings.php:179
+#: includes/Settings.php:220
 msgid "Connected to Giggle API."
 msgstr ""
 
 #. translators: %d number of streams found
-#: includes/Settings.php:182
+#: includes/Settings.php:223
 #, php-format
 msgid "%d stream found."
 msgid_plural "%d streams found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/events-list.php:188
+#: templates/events-list.php:195
 msgid "Previous slide"
 msgstr ""
 
-#: templates/events-list.php:193
+#: templates/events-list.php:200
 msgid "Next slide"
 msgstr ""
 
-#: templates/giggle-modal.php:9
+#: templates/giggle-modal.php:11
 msgid "Close"
 msgstr ""
 
-#: templates/giggle-modal.php:20
+#: templates/giggle-modal.php:22
 msgid "Event details"
 msgstr ""
 
-#: templates/giggle-modal.php:29
+#: templates/giggle-modal.php:31
 msgid "Learn more & book"
 msgstr ""
 
@@ -211,90 +223,90 @@ msgstr ""
 msgid "— All languages —"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:79
+#: assets/js/giggle-block-editor.js:91
 msgid "Stream Configuration"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:83
+#: assets/js/giggle-block-editor.js:95
 msgid "Stream ID(s)"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:84
+#: assets/js/giggle-block-editor.js:96
 msgid "Comma-separated stream UUIDs from the Giggle CMS. At least one is required."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:90
+#: assets/js/giggle-block-editor.js:102
 msgid "Language"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:91
+#: assets/js/giggle-block-editor.js:103
 msgid "ISO language code for translations. Leave empty to return all languages."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:97
+#: assets/js/giggle-block-editor.js:109
 msgid "Bookable experiences only"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:98
+#: assets/js/giggle-block-editor.js:110
 msgid "When enabled, only experiences that can be booked are shown."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:106
+#: assets/js/giggle-block-editor.js:118
 msgid "Date & Pagination"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:110
+#: assets/js/giggle-block-editor.js:122
 msgid "Date Range"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:111
+#: assets/js/giggle-block-editor.js:123
 msgid "ISO 8601 date range: 2026-06-01T00:00:00.000Z|2026-06-30T23:59:59.999Z. Leave empty for all dates."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:117
+#: assets/js/giggle-block-editor.js:129
 msgid "Items per page"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:118
+#: assets/js/giggle-block-editor.js:130
 msgid "Maximum number of experiences to display (1–50)."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:128
+#: assets/js/giggle-block-editor.js:140
 msgid "Display"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:132
+#: assets/js/giggle-block-editor.js:144
 msgid "Section title"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:133
+#: assets/js/giggle-block-editor.js:145
 msgid "Optional heading shown above the event list."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:138
+#: assets/js/giggle-block-editor.js:150
 msgid "Layout"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:141
+#: assets/js/giggle-block-editor.js:153
 msgid "Carousel"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:142
+#: assets/js/giggle-block-editor.js:154
 msgid "Grid"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:164
+#: assets/js/giggle-block-editor.js:176
 msgid "Stream IDs: "
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:169
+#: assets/js/giggle-block-editor.js:181
 msgid "Language: "
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:176
+#: assets/js/giggle-block-editor.js:188
 msgid "Live event data is fetched and rendered on the frontend."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:184
+#: assets/js/giggle-block-editor.js:196
 msgid "Open the block settings panel and enter at least one Stream ID to display Giggle experiences."
 msgstr ""
