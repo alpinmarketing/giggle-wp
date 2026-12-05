@@ -177,11 +177,11 @@ final class Settings {
 			printf(
 				'<div class="notice notice-success"><p><strong>%s</strong> %s</p></div>',
 				esc_html__( 'Connected to Giggle API.', 'giggle-wp' ),
-				sprintf(
+				esc_html( sprintf(
 					/* translators: %d number of streams found */
-					esc_html( _n( '%d stream found.', '%d streams found.', $count, 'giggle-wp' ) ),
+					_n( '%d stream found.', '%d streams found.', $count, 'giggle-wp' ),
 					$count
-				)
+				) )
 			);
 		}
 	}

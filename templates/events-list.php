@@ -151,28 +151,16 @@ echo wp_json_encode( $jsonld_items, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON
 				$item_data = '{}';
 			}
 
-			$tag   = $url ? 'a' : 'div';
-			$attrs = $url
-				? sprintf(
-					' href="%s" target="_blank" rel="noopener noreferrer" data-giggle-item="%s" aria-label="%s"',
-					$url,
-					esc_attr( $item_data ),
-					esc_attr( $experience->title )
-				)
-				: sprintf(
-					' data-giggle-item="%s" aria-label="%s"',
-					esc_attr( $item_data ),
-					esc_attr( $experience->title )
-				);
+			$element = $url ? 'a' : 'div';
 		?>
 		<li class="giggle-events__item">
-			<<?php echo ( 'a' === $tag ) ? 'a' : 'div'; ?> class="giggle-event"<?php echo $attrs; ?>>
+			<<?php echo ( 'a' === $element ) ? 'a' : 'div'; ?> class="giggle-event"<?php if ( 'a' === $element ) : ?> href="<?php echo esc_url( $experience->url ); ?>" target="_blank" rel="noopener noreferrer"<?php endif; ?> data-giggle-item="<?php echo esc_attr( $item_data ); ?>" aria-label="<?php echo esc_attr( $experience->title ); ?>">
 
 				<?php if ( $image_url ) : ?>
 				<div class="giggle-event__image-wrap">
 					<img
 						class="giggle-event__image"
-						src="<?php echo $image_url; ?>"
+						src="<?php echo esc_url( $experience->imageUrl ); ?>"
 						alt=""
 						loading="lazy"
 					/>
@@ -183,7 +171,7 @@ echo wp_json_encode( $jsonld_items, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON
 					<h3 class="giggle-event__title"><?php echo esc_html( $experience->title ); ?></h3>
 
 					<?php
-					$start = $experience->events[0]->startDate ?? '';
+					$start = isset( $experience->events[0] ) ? $experience->events[0]->startDate : '';
 					if ( $start ) :
 					?>
 					<p class="giggle-event__date">
@@ -195,7 +183,7 @@ echo wp_json_encode( $jsonld_items, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON
 					<?php endif; ?>
 				</div>
 
-			</<?php echo ( 'a' === $tag ) ? 'a' : 'div'; ?>>
+			</<?php echo ( 'a' === $element ) ? 'a' : 'div'; ?>>
 		</li>
 		<?php endforeach; ?>
 

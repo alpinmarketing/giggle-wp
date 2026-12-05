@@ -30,3 +30,7 @@ build-zip.sh
 # Composer (dev tooling only, nothing shipped)
 vendor/
 composer.lock
+
+# QA-Werkzeuge (alpinmarketing/wp-qa), lokal installiert
+tools/qa/vendor/
+!tools/qa/composer.lock
