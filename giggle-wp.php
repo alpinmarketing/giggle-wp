@@ -9,7 +9,7 @@
  * Text Domain:       giggle-wp
  * Domain Path:       /languages
  * Requires at least: 7.1
- * Requires PHP:      8.4
+ * Requires PHP:      8.5
  * License:           GPL-2.0+
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  */
