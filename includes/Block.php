@@ -117,6 +117,11 @@ final class Block {
 					'type'    => 'string',
 					'default' => 'carousel',
 				],
+				'design'       => [
+					'type'    => 'string',
+					'enum'    => [ 'classic', 'fullimage' ],
+					'default' => 'classic',
+				],
 			],
 		] );
 	}
@@ -154,6 +159,9 @@ final class Block {
 		$layout        = in_array( $attrs['layout'] ?? '', [ 'carousel', 'grid' ], true )
 			? (string) $attrs['layout']
 			: 'carousel';
+		$design        = in_array( $attrs['design'] ?? '', [ 'classic', 'fullimage' ], true )
+			? (string) $attrs['design']
+			: 'classic';
 
 		if ( '' === $stream_ids ) {
 			// Also reached when every entered ID was invalid (see ApiArgs::streamIds()).

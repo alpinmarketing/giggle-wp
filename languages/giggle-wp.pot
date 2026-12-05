@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Giggle WP 26.12.5.2\n"
+"Project-Id-Version: Giggle WP 26.12.5.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/giggle-wp\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T15:45:51+00:00\n"
+"POT-Creation-Date: 2026-12-05T15:57:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: giggle-wp\n"
@@ -70,70 +70,70 @@ msgstr ""
 msgid "Giggle API returned invalid JSON."
 msgstr ""
 
-#: includes/Block.php:68
+#: includes/Block.php:70
 msgid "Location"
 msgstr ""
 
-#: includes/Block.php:69
+#: includes/Block.php:71
 msgid "Meeting point"
 msgstr ""
 
-#: includes/Block.php:70
+#: includes/Block.php:72
 msgid "Registration deadline"
 msgstr ""
 
-#: includes/Block.php:71
+#: includes/Block.php:73
 msgid "Group size"
 msgstr ""
 
-#: includes/Block.php:72
+#: includes/Block.php:74
 msgid "Duration"
 msgstr ""
 
-#: includes/Block.php:73
+#: includes/Block.php:75
 msgid "persons"
 msgstr ""
 
-#: includes/Block.php:74
+#: includes/Block.php:76
 msgid "up to"
 msgstr ""
 
-#: includes/Block.php:75
+#: includes/Block.php:77
 msgid "from"
 msgstr ""
 
-#: includes/Block.php:76
+#: includes/Block.php:78
 msgid "h"
 msgstr ""
 
-#: includes/Block.php:77
+#: includes/Block.php:79
 msgid "min"
 msgstr ""
 
-#: includes/Block.php:82
-#: assets/js/giggle-block-editor.js:195
+#: includes/Block.php:84
+#: assets/js/giggle-block-editor.js:205
 msgid "Giggle Events"
 msgstr ""
 
-#: includes/Block.php:84
+#: includes/Block.php:86
 msgid "Display Giggle.tips experiences and events on your page."
 msgstr ""
 
-#: includes/Block.php:161
+#: includes/Block.php:171
 msgid "Giggle Events: enter one or more stream IDs in the block settings."
 msgstr ""
 
-#: includes/Block.php:179
+#: includes/Block.php:189
 msgid "Giggle Events: data is loading in the background, refresh shortly."
 msgstr ""
 
 #. translators: error message
-#: includes/Block.php:182
+#: includes/Block.php:192
 #, php-format
 msgid "Giggle API error: %s"
 msgstr ""
 
-#: includes/Block.php:200
+#: includes/Block.php:210
 msgid "No experiences found."
 msgstr ""
 
@@ -199,11 +199,17 @@ msgid_plural "%d streams found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/events-list.php:195
+#. translators: PHP date format of the date badge on full-image cards, e.g. "Thu, Dec 10". See https://www.php.net/manual/datetime.format.php
+#: templates/events-list.php:114
+msgctxt "full-image card date badge"
+msgid "D, M j"
+msgstr ""
+
+#: templates/events-list.php:236
 msgid "Previous slide"
 msgstr ""
 
-#: templates/events-list.php:200
+#: templates/events-list.php:241
 msgid "Next slide"
 msgstr ""
 
@@ -223,90 +229,102 @@ msgstr ""
 msgid "— All languages —"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:91
+#: assets/js/giggle-block-editor.js:92
 msgid "Stream Configuration"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:95
+#: assets/js/giggle-block-editor.js:96
 msgid "Stream ID(s)"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:96
+#: assets/js/giggle-block-editor.js:97
 msgid "Comma-separated stream UUIDs from the Giggle CMS. At least one is required."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:102
+#: assets/js/giggle-block-editor.js:103
 msgid "Language"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:103
+#: assets/js/giggle-block-editor.js:104
 msgid "ISO language code for translations. Leave empty to return all languages."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:109
+#: assets/js/giggle-block-editor.js:110
 msgid "Bookable experiences only"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:110
+#: assets/js/giggle-block-editor.js:111
 msgid "When enabled, only experiences that can be booked are shown."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:118
+#: assets/js/giggle-block-editor.js:119
 msgid "Date & Pagination"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:122
+#: assets/js/giggle-block-editor.js:123
 msgid "Date Range"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:123
+#: assets/js/giggle-block-editor.js:124
 msgid "ISO 8601 date range: 2026-06-01T00:00:00.000Z|2026-06-30T23:59:59.999Z. Leave empty for all dates."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:129
+#: assets/js/giggle-block-editor.js:130
 msgid "Items per page"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:130
+#: assets/js/giggle-block-editor.js:131
 msgid "Maximum number of experiences to display (1–50)."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:140
+#: assets/js/giggle-block-editor.js:141
 msgid "Display"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:144
+#: assets/js/giggle-block-editor.js:145
 msgid "Section title"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:145
+#: assets/js/giggle-block-editor.js:146
 msgid "Optional heading shown above the event list."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:150
+#: assets/js/giggle-block-editor.js:151
 msgid "Layout"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:153
+#: assets/js/giggle-block-editor.js:154
 msgid "Carousel"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:154
+#: assets/js/giggle-block-editor.js:155
 msgid "Grid"
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:176
+#: assets/js/giggle-block-editor.js:160
+msgid "Design"
+msgstr ""
+
+#: assets/js/giggle-block-editor.js:163
+msgid "Classic"
+msgstr ""
+
+#: assets/js/giggle-block-editor.js:164
+msgid "Full image"
+msgstr ""
+
+#: assets/js/giggle-block-editor.js:186
 msgid "Stream IDs: "
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:181
+#: assets/js/giggle-block-editor.js:191
 msgid "Language: "
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:188
+#: assets/js/giggle-block-editor.js:198
 msgid "Live event data is fetched and rendered on the frontend."
 msgstr ""
 
-#: assets/js/giggle-block-editor.js:196
+#: assets/js/giggle-block-editor.js:206
 msgid "Open the block settings panel and enter at least one Stream ID to display Giggle experiences."
 msgstr ""

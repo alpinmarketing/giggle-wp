@@ -218,6 +218,116 @@
 }
 
 /* -------------------------------------------------------------------------
+   Carousel dots — pill indicator, windowed for many items
+   (same behaviour as the am-hotelfolio-core native carousel)
+   Colour: --giggle-dot-color, defaults to the surrounding text colour.
+   ------------------------------------------------------------------------- */
+
+.giggle-events__arrows {
+	align-items: center;
+}
+
+.giggle-events__dots {
+	display: inline-flex;
+	align-items: center;
+	position: relative;
+	overflow: hidden;
+	flex-shrink: 0;
+	max-width: 160px;
+	height: 40px;
+	margin-inline-start: 10px;
+	padding: 0 4px;
+	color: var( --giggle-dot-color, currentColor );
+	user-select: none;
+}
+
+.giggle-events__dots[hidden] {
+	display: none;
+}
+
+.giggle-events__dots-track {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	gap: 8px;
+	transition: transform 0.32s cubic-bezier( 0.25, 1, 0.5, 1 );
+	will-change: transform;
+}
+
+.giggle-events__dot {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	position: relative;
+	min-width: 12px;
+	height: 28px;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.giggle-events__dot::after {
+	content: "";
+	display: block;
+	width: 8px;
+	height: 8px;
+	border-radius: 4px;
+	background: currentColor;
+	opacity: 0.6;
+	transform: scale( 1 );
+	transform-origin: center;
+	transition:
+		width 0.36s cubic-bezier( 0.34, 1.56, 0.64, 1 ),
+		opacity 0.22s ease,
+		transform 0.32s cubic-bezier( 0.25, 1, 0.5, 1 );
+}
+
+@media ( hover: hover ) {
+	.giggle-events__dot:hover::after {
+		opacity: 0.85;
+		transform: scale( 1.2 );
+	}
+}
+
+.giggle-events__dot:active::after {
+	transform: scale( 0.85 );
+	transition-duration: 80ms;
+}
+
+.giggle-events__dot.is-active::after {
+	width: 24px;
+	opacity: 1;
+	transform: scale( 1 );
+}
+
+/* Windowing for many dots (Apple UIPageControl pattern). */
+.giggle-events__dot.is-scale-sm::after {
+	opacity: 0.45;
+	transform: scale( 0.65 );
+}
+
+.giggle-events__dot.is-scale-xs::after {
+	opacity: 0.25;
+	transform: scale( 0.4 );
+}
+
+.giggle-events__dot.is-scale-hidden {
+	pointer-events: none;
+}
+
+.giggle-events__dot.is-scale-hidden::after {
+	opacity: 0;
+	transform: scale( 0 );
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.giggle-events__dots-track,
+	.giggle-events__dot::after {
+		transition: none;
+	}
+}
+
+/* -------------------------------------------------------------------------
    Grid layout
    ------------------------------------------------------------------------- */
 
@@ -228,7 +338,9 @@
 .giggle-events--grid .giggle-events__list {
 	--giggle-grid-columns: 2;
 	display: grid;
-	grid-template-columns: repeat( var( --giggle-grid-columns ), 1fr );
+	/* minmax( 0, 1fr ): a bare 1fr has a min-content minimum, which lets
+	   aspect-ratio cards (design "fullimage") push columns past the viewport. */
+	grid-template-columns: repeat( var( --giggle-grid-columns ), minmax( 0, 1fr ) );
 	gap: 20px;
 	width: 100%;
 	margin-bottom: 40px;
@@ -268,10 +380,111 @@
 .giggle-events--grid .giggle-events__item {
 	height: 100%;
 	width: 100%;
+	min-width: 0;
 }
 
 .giggle-events--grid .giggle-events__item .giggle-event {
 	height: 100%;
+}
+
+/* -------------------------------------------------------------------------
+   Design: Full image ("Vollbild")
+   Image covers the whole card, date badge top left, title + time on a
+   gradient at the bottom. Combines with both layouts (carousel / grid).
+   ------------------------------------------------------------------------- */
+
+/* Wider cards than "classic" so the overlay text has room. */
+.giggle-events--design-fullimage .giggle-events__item {
+	flex-basis: calc( (100cqi - 1.25rem) / 1.3 );
+}
+
+@container (min-width: 36rem) {
+	.giggle-events--design-fullimage .giggle-events__item {
+		flex-basis: calc( (100cqi - 1.25rem) / 2.3 );
+	}
+}
+
+@container (min-width: 64rem) {
+	.giggle-events--design-fullimage .giggle-events__item {
+		flex-basis: calc( (100cqi - 2 * 1.25rem) / 3.3 );
+	}
+}
+
+.giggle-events--design-fullimage .giggle-event {
+	position: relative;
+	isolation: isolate;
+	justify-content: flex-end;
+	aspect-ratio: var( --giggle-fullimage-ratio, 4 / 5 );
+	border: 0;
+	background: #1f2937; /* fallback when an experience has no image */
+	color: #ffffff;
+	/* Card is its own size container, so text scales with the card width
+	   (narrow 2-column grid on phones vs. wide carousel cards). */
+	container-type: inline-size;
+}
+
+.giggle-events--design-fullimage .giggle-event__image-wrap {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	aspect-ratio: auto;
+}
+
+/* Gradient keeps the white text readable on bright images. */
+.giggle-events--design-fullimage .giggle-event__image-wrap::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		to top,
+		rgba( 0, 0, 0, .78 ) 0%,
+		rgba( 0, 0, 0, .45 ) 32%,
+		rgba( 0, 0, 0, 0 ) 60%
+	);
+	pointer-events: none;
+}
+
+/* Grid: let the aspect ratio, not the stretched row, define the card height. */
+.giggle-events--grid.giggle-events--design-fullimage .giggle-events__item .giggle-event {
+	height: auto;
+}
+
+.giggle-event__badge {
+	position: absolute;
+	inset-block-start: 1rem;
+	inset-inline-start: 1rem;
+	padding: 0.35rem 0.85rem;
+	border-radius: 999px;
+	background: rgba( 31, 41, 55, .9 );
+	box-shadow: 0 0 0 1px rgba( 255, 255, 255, .16 ); /* stays visible on the dark no-image fallback */
+	color: #ffffff;
+	font-size: 0.875rem;
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.giggle-events--design-fullimage .giggle-event__body {
+	padding: clamp( 0.75rem, 7cqi, 1.25rem ) clamp( 0.75rem, 7cqi, 1.25rem ) clamp( 0.875rem, 7.5cqi, 1.375rem );
+}
+
+.giggle-events--design-fullimage .giggle-event__title {
+	color: #ffffff;
+	font-size: clamp( 1rem, 7.5cqi, 1.25rem );
+	overflow-wrap: break-word;
+	hyphens: auto;
+	font-weight: 700;
+	line-height: 1.25;
+	-webkit-line-clamp: 3;
+	text-shadow: 0 1px 2px rgba( 0, 0, 0, .25 );
+}
+
+.giggle-event__time {
+	margin: 0.6rem 0 0;
+	color: rgba( 255, 255, 255, .78 );
+	font-size: clamp( 0.8125rem, 6cqi, 1rem );
+	font-variant-numeric: tabular-nums;
+	line-height: 1.3;
 }
 
 /* -------------------------------------------------------------------------

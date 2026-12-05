@@ -28,6 +28,23 @@ final class DateFormatter {
 	}
 
 	/**
+	 * Parse a Giggle date. Giggle delivers local wall-clock time without an
+	 * offset, so it is interpreted in $timezone; an explicit offset in the
+	 * input takes precedence. Returns null for empty or unparsable input.
+	 */
+	public static function parse( string $iso, DateTimeZone $timezone ): ?DateTimeImmutable {
+		if ( '' === trim( $iso ) ) {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable( $iso, $timezone );
+		} catch ( \Throwable ) {
+			return null;
+		}
+	}
+
+	/**
 	 * Normalise a Giggle date for schema.org: truncate to the full minute and
 	 * append the UTC offset. Giggle delivers local wall-clock time without an
 	 * offset (e.g. "2026-10-22T20:00:25.374"), so it is interpreted in $timezone;
