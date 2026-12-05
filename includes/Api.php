@@ -191,11 +191,11 @@ final readonly class Api {
 	private function schedule_background_refresh( string $cache_key, string $path, array $params ): void {
 		$args = [ $cache_key, $path, $params ];
 
-		if ( wp_next_scheduled( 'giggle_wp_cache_refresh', $args ) ) {
+		if ( wp_next_scheduled( Lifecycle::CRON_HOOK, $args ) ) {
 			return;
 		}
 
-		wp_schedule_single_event( time(), 'giggle_wp_cache_refresh', $args );
+		wp_schedule_single_event( time(), Lifecycle::CRON_HOOK, $args );
 		spawn_cron();
 	}
 

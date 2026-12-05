@@ -40,13 +40,20 @@ final class Block {
 			GIGGLE_WP_VERSION,
 			true
 		);
+		// Loads languages/giggle-wp-<locale>-<md5>.json (built via `wp i18n make-json`).
+		wp_set_script_translations( 'giggle-wp-block-editor', 'giggle-wp', GIGGLE_WP_DIR . 'languages' );
 
-		// Frontend styles — printed inline to avoid an extra request for this small stylesheet.
-		wp_register_style( 'giggle-wp-block', false, [], GIGGLE_WP_VERSION );
-		$block_css = file_get_contents( GIGGLE_WP_DIR . 'assets/css/giggle-block.css' );
-		if ( false !== $block_css ) {
-			wp_add_inline_style( 'giggle-wp-block', $block_css );
-		}
+		// Frontend styles. The `path` data lets core's wp_maybe_inline_styles()
+		// print this small stylesheet inline (below styles_inline_size_limit),
+		// reading the file only when the block is actually enqueued — not on
+		// every request.
+		wp_register_style(
+			'giggle-wp-block',
+			GIGGLE_WP_URL . 'assets/css/giggle-block.css',
+			[],
+			GIGGLE_WP_VERSION
+		);
+		wp_style_add_data( 'giggle-wp-block', 'path', GIGGLE_WP_DIR . 'assets/css/giggle-block.css' );
 
 		// Frontend modal script — deferred so it no longer blocks HTML parsing.
 		wp_register_script(
@@ -76,7 +83,6 @@ final class Block {
 			'api_version'     => '3',
 			'title'           => __( 'Giggle Events', 'giggle-wp' ),
 			'category'        => 'embed',
-			'icon'            => 'calendar-alt',
 			'description'     => __( 'Display Giggle.tips experiences and events on your page.', 'giggle-wp' ),
 			'editor_script'   => 'giggle-wp-block-editor',
 			'style'           => 'giggle-wp-block',

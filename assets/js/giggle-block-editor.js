@@ -38,7 +38,19 @@
 		{ label: '中文（简体）',    value: 'zh' },
 	];
 
+	/* Native inline SVG icon (calendar) instead of the Dashicons webfont. */
+	var GIGGLE_ICON = el(
+		'svg',
+		{ xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': true, focusable: false },
+		el( 'path', {
+			d: 'M7 2.75a.75.75 0 0 1 1.5 0V4h7V2.75a.75.75 0 0 1 1.5 0V4h.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11A2.5 2.5 0 0 1 6.5 4H7V2.75ZM5.5 9.5v8c0 .55.45 1 1 1h11c.55 0 1-.45 1-1v-8h-13Zm2 2h3v3h-3v-3Z',
+			fillRule: 'evenodd',
+		} )
+	);
+
 	blocks.registerBlockType( 'giggle-wp/events', {
+
+		icon: GIGGLE_ICON,
 
 		/* Attribute schema — must mirror includes/Block.php so the editor
 		   initialises defaults without waiting for the REST /block-types response. */
@@ -179,7 +191,7 @@
 						: el(
 							Placeholder,
 							{
-								icon: 'calendar-alt',
+								icon: GIGGLE_ICON,
 								label: __( 'Giggle Events', 'giggle-wp' ),
 								instructions: __( 'Open the block settings panel and enter at least one Stream ID to display Giggle experiences.', 'giggle-wp' ),
 							}

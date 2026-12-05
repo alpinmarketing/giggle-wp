@@ -241,22 +241,6 @@ final class Settings {
 		update_option( Api::GENERATION_OPTION, $generation + 1, true );
 		delete_transient( self::CONN_TRANSIENT );
 
-		if ( wp_using_ext_object_cache() ) {
-			return;
-		}
-
-		global $wpdb;
-
-		// Transient keys are dynamically hashed (e.g. giggle_wp_streams_<gen>_<md5>),
-		// so individual delete_transient() calls aren't possible.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query(
-			$wpdb->prepare(
-				'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s',
-				$wpdb->options,
-				$wpdb->esc_like( '_transient_' . Api::CACHE_PREFIX ) . '%',
-				$wpdb->esc_like( '_transient_timeout_' . Api::CACHE_PREFIX ) . '%'
-			)
-		);
+		Lifecycle::delete_transients();
 	}
 }
