@@ -62,6 +62,7 @@
 			pageSize:     { type: 'integer', default: 10 },
 			title:        { type: 'string',  default: '' },
 			layout:       { type: 'string',  default: 'carousel' },
+			design:       { type: 'string',  default: 'fullimage', enum: [ 'fullimage', 'classic' ] },
 		},
 
 		/**
@@ -154,6 +155,15 @@
 								{ label: __( 'Grid',     'giggle-wp' ), value: 'grid'     },
 							],
 							onChange: function ( val ) { setAttr( { layout: val } ); },
+						} ),
+						el( SelectControl, {
+							label: __( 'Design', 'giggle-wp' ),
+							value: attrs.design || 'fullimage',
+							options: [
+								{ label: __( 'Full image', 'giggle-wp' ), value: 'fullimage' },
+								{ label: __( 'Classic', 'giggle-wp' ),    value: 'classic'   },
+							],
+							onChange: function ( val ) { setAttr( { design: val } ); },
 						} )
 					)
 				),

@@ -158,7 +158,10 @@
 	}
 
 	/* ------------------------------------------------------------------
-	   Carousel arrow controls — supports multiple carousels per page
+	   Carousel arrows + dots — supports multiple carousels per page.
+	   Dots follow the am-hotelfolio-core native carousel: one dot per
+	   reachable scroll stop, pill-shaped active dot, a sliding window of
+	   5 (mobile) / 7 (desktop) dots with shrinking edge dots.
 	------------------------------------------------------------------ */
 
 	document.querySelectorAll( '.giggle-events__list' ).forEach( function ( track ) {
@@ -168,6 +171,15 @@
 		var prevBtn = section.querySelector( '.giggle-events__arrow--prev' );
 		var nextBtn = section.querySelector( '.giggle-events__arrow--next' );
 		if ( ! prevBtn || ! nextBtn ) return;
+
+		var dotsEl      = section.querySelector( '.giggle-events__dots' );
+		var dotsTrackEl = dotsEl ? dotsEl.querySelector( '.giggle-events__dots-track' ) : null;
+		var stops       = [];
+		var lastActive  = -1;
+
+		function isMobile() {
+			return window.innerWidth < 768;
+		}
 
 		function scrollAmount() {
 			var item = track.querySelector( '.giggle-events__item' );
@@ -186,6 +198,116 @@
 			nextBtn.disabled = atEnd;
 		}
 
+		/* Scroll positions that can actually be reached, one per item. */
+		function calculateStops() {
+			var items = track.querySelectorAll( '.giggle-events__item' );
+			if ( items.length <= 1 ) return [];
+
+			var maxScroll = Math.max( 0, track.scrollWidth - track.clientWidth );
+			if ( maxScroll <= 5 ) return [];
+
+			var base   = items[ 0 ].offsetLeft;
+			var result = [];
+
+			for ( var i = 0; i < items.length; i++ ) {
+				var left = items[ i ].offsetLeft - base;
+				if ( left <= maxScroll + 2 ) {
+					result.push( Math.min( left, maxScroll ) );
+				}
+			}
+
+			if ( result.length && maxScroll - result[ result.length - 1 ] > 15 ) {
+				result.push( maxScroll );
+			}
+
+			return result;
+		}
+
+		function closestStop() {
+			var closest = 0;
+			var minDiff = Infinity;
+			for ( var i = 0; i < stops.length; i++ ) {
+				var diff = Math.abs( track.scrollLeft - stops[ i ] );
+				if ( diff < minDiff ) {
+					minDiff = diff;
+					closest = i;
+				}
+			}
+			return closest;
+		}
+
+		function updateDots( force ) {
+			if ( ! dotsTrackEl || ! stops.length ) return;
+
+			var active = closestStop();
+			if ( ! force && active === lastActive ) return;
+			lastActive = active;
+
+			var dots       = dotsTrackEl.children;
+			var total      = dots.length;
+			var maxVisible = isMobile() ? 5 : 7;
+			var i;
+
+			if ( total <= maxVisible ) {
+				for ( i = 0; i < total; i++ ) {
+					dots[ i ].classList.toggle( 'is-active', i === active );
+					dots[ i ].classList.remove( 'is-scale-sm', 'is-scale-xs', 'is-scale-hidden' );
+				}
+				dotsTrackEl.style.transform = 'translateX(0)';
+				return;
+			}
+
+			var start = Math.min( Math.max( 0, active - Math.floor( maxVisible / 2 ) ), total - maxVisible );
+			var end   = start + maxVisible - 1;
+
+			for ( i = 0; i < total; i++ ) {
+				var dot = dots[ i ];
+				dot.classList.toggle( 'is-active', i === active );
+				dot.classList.remove( 'is-scale-sm', 'is-scale-xs', 'is-scale-hidden' );
+
+				if ( i === active ) continue;
+
+				if ( i < start || i > end ) {
+					dot.classList.add( 'is-scale-hidden' );
+				} else if ( ( i === start && start > 0 ) || ( i === end && end < total - 1 ) ) {
+					dot.classList.add( 'is-scale-xs' );
+				} else if ( ( i === start + 1 && start > 0 ) || ( i === end - 1 && end < total - 1 ) ) {
+					dot.classList.add( 'is-scale-sm' );
+				}
+			}
+
+			/* Distance between two dots, measured instead of hard-coded. */
+			var step = total > 1 ? dots[ 1 ].offsetLeft - dots[ 0 ].offsetLeft : 20;
+			dotsTrackEl.style.transform = 'translateX(' + ( -Math.round( start * step ) ) + 'px)';
+		}
+
+		function buildDots() {
+			if ( ! dotsEl || ! dotsTrackEl ) return;
+
+			stops = calculateStops();
+			dotsTrackEl.textContent = '';
+
+			if ( stops.length <= 1 ) {
+				dotsEl.hidden = true;
+				return;
+			}
+
+			stops.forEach( function ( left ) {
+				var dot = document.createElement( 'span' );
+				dot.className = 'giggle-events__dot';
+				dot.addEventListener( 'click', function ( e ) {
+					e.preventDefault();
+					e.stopPropagation();
+					track.scrollTo( { left: left, behavior: 'smooth' } );
+				} );
+				dotsTrackEl.appendChild( dot );
+			} );
+
+			dotsEl.hidden = false;
+			lastActive    = -1;
+			updateDots( true );
+		}
+
 		prevBtn.addEventListener( 'click', function () {
 			track.scrollBy( { left: -scrollAmount(), behavior: 'smooth' } );
 		} );
@@ -194,8 +316,37 @@
 			track.scrollBy( { left: scrollAmount(), behavior: 'smooth' } );
 		} );
 
-		track.addEventListener( 'scroll', updateButtons, { passive: true } );
-		requestAnimationFrame( updateButtons );
+		/* rAF-throttled scroll handler (no layout thrashing). */
+		var ticking = false;
+		track.addEventListener( 'scroll', function () {
+			if ( ticking ) return;
+			ticking = true;
+			requestAnimationFrame( function () {
+				updateButtons();
+				updateDots( false );
+				ticking = false;
+			} );
+		}, { passive: true } );
+
+		/* Rebuild stops when the carousel width changes (breakpoints, rotation). */
+		if ( dotsEl && 'ResizeObserver' in window ) {
+			var resizeTimer = null;
+			var lastWidth   = track.clientWidth;
+			new ResizeObserver( function () {
+				if ( track.clientWidth === lastWidth ) return;
+				lastWidth = track.clientWidth;
+				clearTimeout( resizeTimer );
+				resizeTimer = setTimeout( function () {
+					buildDots();
+					updateButtons();
+				}, 80 );
+			} ).observe( track );
+		}
+
+		requestAnimationFrame( function () {
+			updateButtons();
+			buildDots();
+		} );
 	} );
 
 } )();

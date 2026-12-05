@@ -202,7 +202,10 @@ final class Settings {
 
 			$cached = is_wp_error( $result )
 				? [ 'error' => $result->get_error_message() ]
-				: [ 'count' => is_array( $result['streams'] ?? null ) ? count( $result['streams'] ) : 0 ];
+				// stream/list responds with a paginated `items` array (older responses: `streams`).
+				: [ 'count' => is_int( $result['totalCount'] ?? null )
+					? $result['totalCount']
+					: count( (array) ( $result['items'] ?? $result['streams'] ?? [] ) ) ];
 
 			set_transient( self::CONN_TRANSIENT, $cached, 5 * MINUTE_IN_SECONDS );
 		}
