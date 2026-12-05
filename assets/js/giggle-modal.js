@@ -14,6 +14,17 @@
 		);
 	}
 
+	/* Defence in depth: only http(s) URLs may reach href/src. */
+	function safeUrl( url ) {
+		if ( ! url ) return '';
+		try {
+			var u = new URL( url, window.location.href );
+			return ( u.protocol === 'https:' || u.protocol === 'http:' ) ? u.href : '';
+		} catch ( e ) {
+			return '';
+		}
+	}
+
 	/* ------------------------------------------------------------------
 	   Detail modal
 	------------------------------------------------------------------ */
@@ -29,8 +40,9 @@
 			/* Image */
 			var imgWrap = document.getElementById( 'giggle-modal-image-wrap' );
 			var img     = document.getElementById( 'giggle-modal-image' );
-			if ( data.imageUrl ) {
-				img.src = data.imageUrl;
+			var imageUrl = safeUrl( data.imageUrl );
+			if ( imageUrl ) {
+				img.src = imageUrl;
 				img.alt = data.title;
 				imgWrap.hidden = false;
 			} else {
@@ -96,7 +108,14 @@
 			document.getElementById( 'giggle-modal-description' ).innerHTML = data.description || '';
 
 			/* CTA */
-			document.getElementById( 'giggle-modal-cta' ).href = data.url;
+			var cta    = document.getElementById( 'giggle-modal-cta' );
+			var ctaUrl = safeUrl( data.url );
+			cta.hidden = ! ctaUrl;
+			if ( ctaUrl ) {
+				cta.href = ctaUrl;
+			} else {
+				cta.removeAttribute( 'href' );
+			}
 
 			modal.showModal();
 			document.documentElement.style.overflow = 'hidden';
@@ -124,7 +143,8 @@
 				openModal( JSON.parse( card.dataset.giggleItem ) );
 			} catch ( err ) {
 				/* Malformed JSON — fall back to opening the link */
-				window.open( card.href, '_blank', 'noopener,noreferrer' );
+				var fallback = safeUrl( card.getAttribute( 'href' ) );
+				if ( fallback ) window.open( fallback, '_blank', 'noopener,noreferrer' );
 			}
 		} );
 

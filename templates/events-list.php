@@ -130,8 +130,9 @@ echo wp_json_encode( $jsonld_items, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON
 					'li'     => [],
 					'a'      => [ 'href' => [], 'target' => [], 'rel' => [] ],
 				] ),
-				'imageUrl'             => $experience->imageUrl,
-				'url'                  => $experience->url,
+				// Already restricted to http(s) by ExperienceDto; esc_url_raw() as late escaping.
+				'imageUrl'             => esc_url_raw( $experience->imageUrl ),
+				'url'                  => esc_url_raw( $experience->url ),
 				// Meta fields
 				'location'             => $experience->location,
 				'meetingPoint'         => $experience->meetingPoint,

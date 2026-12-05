@@ -2,7 +2,8 @@
 /**
  * Giggle API client.
  *
- * Wraps the public Giggle REST API (https://api.giggle.tips).
+ * Wraps the public Giggle REST API (https://api.giggle.tips,
+ * docs: https://go.giggle.tips/en/api).
  * Responses are cached in WordPress transients for 1 hour (filterable).
  */
 
@@ -10,6 +11,7 @@ declare( strict_types=1 );
 
 namespace AM\GiggleWp;
 
+use AM\GiggleWp\Support\ApiArgs;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,18 +23,27 @@ final readonly class Api {
 	private const BASE_URL = 'https://api.giggle.tips';
 	private const VERSION  = 'v1';
 
+	/** Prefix of every transient this plugin writes (see Settings::flush_caches()). */
+	public const CACHE_PREFIX = 'giggle_wp_';
+
+	/** Option holding the cache generation; bumping it invalidates every cache key. */
+	public const GENERATION_OPTION = 'giggle_wp_cache_generation';
+
 	public function __construct(
 		private string $api_key,
 		private string $hotel_code,
 	) {}
 
 	/**
-	 * Factory: build from stored plugin options.
+	 * Factory: API key from wp-config/ENV (legacy option as fallback),
+	 * hotel code from the plugin option.
 	 */
 	public static function from_options(): self {
+		$hotel_code = get_option( 'giggle_wp_hotel_code', '' );
+
 		return new self(
-			(string) get_option( 'giggle_wp_api_key', '' ),
-			(string) get_option( 'giggle_wp_hotel_code', '' )
+			Credentials::api_key(),
+			is_string( $hotel_code ) ? $hotel_code : ''
 		);
 	}
 
@@ -43,7 +54,7 @@ final readonly class Api {
 	/**
 	 * Fetch a paginated list of experiences.
 	 *
-	 * @param string $stream_ids Comma-separated stream UUIDs (required).
+	 * @param string $stream_ids Comma-separated stream IDs (required).
 	 * @param array{
 	 *   language?: string,
 	 *   only_bookable?: bool,
@@ -54,8 +65,13 @@ final readonly class Api {
 	 *
 	 * @return array<string, mixed>|WP_Error Decoded JSON array on success, WP_Error on failure.
 	 */
+	#[\NoDiscard]
 	public function fetch_experiences( string $stream_ids, array $args = [] ): array|WP_Error {
-		if ( '' === trim( $stream_ids ) ) {
+		// Defence in depth: the block already normalises these, but every caller
+		// of the client gets the same guarantee.
+		$stream_ids = ApiArgs::streamIds( $stream_ids );
+
+		if ( '' === $stream_ids ) {
 			return new WP_Error( 'giggle_no_stream', __( 'No stream IDs provided.', 'giggle-wp' ) );
 		}
 
@@ -63,14 +79,12 @@ final readonly class Api {
 			'streamIds'               => $stream_ids,
 			'language'                => $args['language'] ?? '',
 			'onlyBookableExperiences' => isset( $args['only_bookable'] ) ? ( $args['only_bookable'] ? 'true' : 'false' ) : null,
-			'dateRange'               => $args['date_range'] ?? '',
-			'pageNumber'              => isset( $args['page_number'] ) ? (string) $args['page_number'] : null,
-			'pageSize'                => isset( $args['page_size'] ) ? (string) $args['page_size'] : null,
-		], static fn( $v ) => null !== $v && '' !== $v );
+			'dateRange'               => ApiArgs::dateRange( $args['date_range'] ?? '' ),
+			'pageNumber'              => isset( $args['page_number'] ) ? (string) max( 1, $args['page_number'] ) : null,
+			'pageSize'                => isset( $args['page_size'] ) ? (string) max( 1, min( 50, $args['page_size'] ) ) : null,
+		], static fn( ?string $v ): bool => null !== $v && '' !== $v );
 
-		$cache_key = 'giggle_exp_' . md5( (string) wp_json_encode( $params ) );
-
-		return $this->cached_get( $cache_key, '/api/' . self::VERSION . '/public/experience/list', $params );
+		return $this->cached_get( self::cache_key( 'exp', $params ), '/api/' . self::VERSION . '/public/experience/list', $params );
 	}
 
 	/**
@@ -80,6 +94,7 @@ final readonly class Api {
 	 *
 	 * @return array<string, mixed>|WP_Error
 	 */
+	#[\NoDiscard]
 	public function fetch_streams( bool $only_public = false ): array|WP_Error {
 		if ( '' === $this->hotel_code ) {
 			return new WP_Error( 'giggle_no_hotel', __( 'No hotel code configured.', 'giggle-wp' ) );
@@ -90,14 +105,25 @@ final readonly class Api {
 			'onlyPublicStreams' => $only_public ? 'true' : 'false',
 		];
 
-		$cache_key = 'giggle_streams_' . md5( (string) wp_json_encode( $params ) );
-
-		return $this->cached_get( $cache_key, '/api/' . self::VERSION . '/public/stream/list', $params );
+		return $this->cached_get( self::cache_key( 'streams', $params ), '/api/' . self::VERSION . '/public/stream/list', $params );
 	}
 
 	// -------------------------------------------------------------------------
 	// Internal helpers
 	// -------------------------------------------------------------------------
+
+	/**
+	 * Build a transient key. The generation counter makes invalidation work
+	 * with persistent object caches too, where transients never touch the
+	 * options table.
+	 *
+	 * @param array<string, string> $params
+	 */
+	private static function cache_key( string $type, array $params ): string {
+		$generation = (int) get_option( self::GENERATION_OPTION, 1 );
+
+		return self::CACHE_PREFIX . $type . '_' . $generation . '_' . md5( (string) wp_json_encode( $params ) );
+	}
 
 	/**
 	 * Perform a GET request using a stale-while-revalidate cache strategy.
@@ -177,51 +203,80 @@ final readonly class Api {
 	 * WP-Cron callback: re-fetch and store a single cache entry.
 	 * Called via the giggle_wp_cache_refresh action.
 	 *
-	 * @param array<string, string> $params
+	 * Arguments come from the cron option, so they are re-validated here
+	 * instead of being trusted.
 	 */
-	public static function handle_cache_refresh( string $cache_key, string $path, array $params ): void {
-		$allowed_paths = [
-			'/api/' . self::VERSION . '/public/experience/list',
-			'/api/' . self::VERSION . '/public/stream/list',
-		];
-		if ( ! in_array( $path, $allowed_paths, true ) ) {
-			return;
-		}
+	public static function handle_cache_refresh( mixed $cache_key, mixed $path, mixed $params ): void {
+		try {
+			$allowed_paths = [
+				'/api/' . self::VERSION . '/public/experience/list',
+				'/api/' . self::VERSION . '/public/stream/list',
+			];
 
-		$instance = self::from_options();
-		$result   = $instance->remote_get( $path, $params );
+			if ( ! is_string( $path ) || ! in_array( $path, $allowed_paths, true ) ) {
+				return;
+			}
 
-		if ( ! is_wp_error( $result ) ) {
-			$instance->store_cache( $cache_key, $result );
+			if ( ! is_string( $cache_key )
+				|| 1 !== preg_match( '/^' . self::CACHE_PREFIX . '(?:exp|streams)_\d+_[a-f0-9]{32}$/', $cache_key )
+				|| ! is_array( $params )
+			) {
+				return;
+			}
+
+			$clean_params = [];
+			foreach ( $params as $name => $value ) {
+				if ( is_string( $name ) && is_string( $value ) ) {
+					$clean_params[ $name ] = $value;
+				}
+			}
+
+			$instance = self::from_options();
+			$result   = $instance->remote_get( $path, $clean_params );
+
+			if ( ! is_wp_error( $result ) ) {
+				$instance->store_cache( $cache_key, $result );
+			}
+		} catch ( \Throwable $e ) {
+			wp_trigger_error( __METHOD__, $e->getMessage(), E_USER_WARNING );
 		}
 	}
 
 	/**
-	 * Execute a wp_remote_get() call and decode JSON.
+	 * Execute a GET request and decode JSON.
 	 *
 	 * @param array<string, string> $params
 	 * @return array<string, mixed>|WP_Error
 	 */
+	#[\NoDiscard]
 	private function remote_get( string $path, array $params ): array|WP_Error {
 		if ( '' === $this->api_key ) {
 			return new WP_Error( 'giggle_no_key', __( 'Giggle API key is not configured.', 'giggle-wp' ) );
 		}
 
-		$url = add_query_arg( $params, self::BASE_URL . $path );
+		// add_query_arg() does not encode values itself.
+		$url = add_query_arg( array_map( 'rawurlencode', $params ), self::BASE_URL . $path );
 
-		$response = wp_remote_get( $url, [
-			'headers' => [
-				'api-key' => $this->api_key,
-				'Accept'  => 'application/json',
-			],
-			'timeout' => 10,
-		] );
+		try {
+			$response = wp_safe_remote_get( $url, [
+				'headers'     => [
+					'api-key' => $this->api_key,
+					'Accept'  => 'application/json',
+				],
+				'timeout'     => 10,
+				// Never follow redirects: the api-key header would be forwarded
+				// to whatever host the redirect points at.
+				'redirection' => 0,
+			] );
+		} catch ( \Throwable $e ) {
+			return new WP_Error( 'giggle_http_exception', $e->getMessage() );
+		}
 
 		if ( is_wp_error( $response ) ) {
 			return $response;
 		}
 
-		$code = wp_remote_retrieve_response_code( $response );
+		$code = (int) wp_remote_retrieve_response_code( $response );
 		$body = wp_remote_retrieve_body( $response );
 
 		if ( 401 === $code ) {

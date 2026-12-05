@@ -11,6 +11,7 @@ declare( strict_types=1 );
 namespace AM\GiggleWp;
 
 use AM\GiggleWp\Dto\ExperienceDto;
+use AM\GiggleWp\Support\ApiArgs;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -121,20 +122,35 @@ final class Block {
 	 * @return string HTML output.
 	 */
 	public static function render( array $attrs ): string {
-		$stream_ids        = sanitize_text_field( $attrs['streamIds'] ?? '' );
+		try {
+			return self::render_unsafe( $attrs );
+		} catch ( \Throwable $e ) {
+			// A malformed API payload must never take the page down.
+			wp_trigger_error( __METHOD__, $e->getMessage(), E_USER_WARNING );
+
+			return '';
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $attrs Block attributes.
+	 */
+	private static function render_unsafe( array $attrs ): string {
+		$stream_ids        = ApiArgs::streamIds( is_string( $attrs['streamIds'] ?? null ) ? $attrs['streamIds'] : '' );
 		$allowed_languages = [ '', 'de', 'en', 'es', 'fr', 'it', 'nl', 'nb', 'sk', 'sl', 'sv', 'el', 'ja', 'zh' ];
 		$language          = in_array( $attrs['language'] ?? '', $allowed_languages, true )
 			? (string) ( $attrs['language'] ?? '' )
 			: '';
 		$only_bookable = (bool) ( $attrs['onlyBookable'] ?? true );
-		$date_range    = sanitize_text_field( $attrs['dateRange'] ?? '' );
+		$date_range    = ApiArgs::dateRange( is_string( $attrs['dateRange'] ?? null ) ? $attrs['dateRange'] : '' );
 		$page_size     = max( 1, min( 50, (int) ( $attrs['pageSize'] ?? 10 ) ) );
 		$block_title   = sanitize_text_field( $attrs['title'] ?? '' );
 		$layout        = in_array( $attrs['layout'] ?? '', [ 'carousel', 'grid' ], true )
-			? $attrs['layout']
+			? (string) $attrs['layout']
 			: 'carousel';
 
 		if ( '' === $stream_ids ) {
+			// Also reached when every entered ID was invalid (see ApiArgs::streamIds()).
 			// Show a placeholder only in the editor, nothing on the frontend.
 			if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 				return '<div class="giggle-events giggle-events--placeholder">'

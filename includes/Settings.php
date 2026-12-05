@@ -3,7 +3,9 @@
  * Admin settings page for Giggle WP.
  *
  * Registers a Settings > Giggle WP page with the WordPress Settings API.
- * Stores: API key, hotel code.
+ * Stores: hotel code. The API key belongs in wp-config.php / ENV
+ * (GIGGLE_WP_API_KEY); the legacy option field remains only as a fallback
+ * for existing installs and is never echoed back into the HTML.
  */
 
 declare( strict_types=1 );
@@ -16,14 +18,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Settings {
 
-	private const PAGE_SLUG    = 'giggle-wp';
-	private const OPTION_GROUP = 'giggle_wp_options';
-	private const SECTION_ID   = 'giggle_wp_main_section';
+	private const PAGE_SLUG      = 'giggle-wp';
+	private const OPTION_GROUP   = 'giggle_wp_options';
+	private const SECTION_ID     = 'giggle_wp_main_section';
+	private const CONN_TRANSIENT = Api::CACHE_PREFIX . 'conn';
 
 	public static function init(): void {
 		add_action( 'admin_menu', [ self::class, 'add_menu_page' ] );
 		add_action( 'admin_init', [ self::class, 'register_settings' ] );
-		add_action( 'update_option_giggle_wp_api_key',    [ self::class, 'flush_caches' ] );
+		add_action( 'update_option_' . Credentials::LEGACY_OPTION, [ self::class, 'flush_caches' ] );
 		add_action( 'update_option_giggle_wp_hotel_code', [ self::class, 'flush_caches' ] );
 	}
 
@@ -38,11 +41,14 @@ final class Settings {
 	}
 
 	public static function register_settings(): void {
-		register_setting( self::OPTION_GROUP, 'giggle_wp_api_key', [
-			'type'              => 'string',
-			'sanitize_callback' => 'sanitize_text_field',
-			'default'           => '',
-		] );
+		// The legacy key option is only writable while no external key is set.
+		if ( ! Credentials::is_external() ) {
+			register_setting( self::OPTION_GROUP, Credentials::LEGACY_OPTION, [
+				'type'              => 'string',
+				'sanitize_callback' => [ self::class, 'sanitize_api_key' ],
+				'default'           => '',
+			] );
+		}
 
 		register_setting( self::OPTION_GROUP, 'giggle_wp_hotel_code', [
 			'type'              => 'string',
@@ -58,7 +64,7 @@ final class Settings {
 		);
 
 		add_settings_field(
-			'giggle_wp_api_key',
+			Credentials::LEGACY_OPTION,
 			__( 'API Key', 'giggle-wp' ),
 			[ self::class, 'render_api_key_field' ],
 			self::PAGE_SLUG,
@@ -74,6 +80,22 @@ final class Settings {
 		);
 	}
 
+	/**
+	 * The stored key is never rendered into the form, so an empty submission
+	 * means "keep the current key" rather than "delete it".
+	 */
+	public static function sanitize_api_key( mixed $value ): string {
+		$value = is_string( $value ) ? trim( sanitize_text_field( $value ) ) : '';
+
+		if ( '' === $value ) {
+			$current = get_option( Credentials::LEGACY_OPTION, '' );
+
+			return is_string( $current ) ? $current : '';
+		}
+
+		return $value;
+	}
+
 	public static function render_section_description(): void {
 		echo '<p>' . wp_kses_post(
 			sprintf(
@@ -85,19 +107,42 @@ final class Settings {
 	}
 
 	public static function render_api_key_field(): void {
-		$value = get_option( 'giggle_wp_api_key', '' );
+		$source = Credentials::source();
+
+		if ( Credentials::is_external() ) {
+			?>
+			<p>
+				<?php
+				echo esc_html(
+					Credentials::SOURCE_CONSTANT === $source
+						? __( 'The API key is defined via the GIGGLE_WP_API_KEY constant in wp-config.php.', 'giggle-wp' )
+						: __( 'The API key is provided via the GIGGLE_WP_API_KEY environment variable.', 'giggle-wp' )
+				);
+				?>
+			</p>
+			<?php
+			return;
+		}
+
+		$has_key = Credentials::SOURCE_OPTION === $source;
 		?>
 		<input
 			type="password"
-			id="giggle_wp_api_key"
-			name="giggle_wp_api_key"
-			value="<?php echo esc_attr( $value ); ?>"
+			id="<?php echo esc_attr( Credentials::LEGACY_OPTION ); ?>"
+			name="<?php echo esc_attr( Credentials::LEGACY_OPTION ); ?>"
+			value=""
 			class="regular-text"
-			autocomplete="off"
+			autocomplete="new-password"
 			spellcheck="false"
+			placeholder="<?php echo esc_attr( $has_key ? __( '•••••••• (stored — leave empty to keep)', 'giggle-wp' ) : '' ); ?>"
 		/>
 		<p class="description">
-			<?php esc_html_e( 'Your Giggle API key. This key is sent as the api-key request header and is never exposed in the frontend HTML.', 'giggle-wp' ); ?>
+			<?php
+			echo wp_kses(
+				__( 'Recommended: define the key in wp-config.php as <code>define( \'GIGGLE_WP_API_KEY\', \'…\' );</code> or as environment variable <code>GIGGLE_WP_API_KEY</code>. Storing it here (in the database) is only supported for backwards compatibility.', 'giggle-wp' ),
+				[ 'code' => [] ]
+			);
+			?>
 		</p>
 		<?php
 	}
@@ -109,7 +154,7 @@ final class Settings {
 			type="text"
 			id="giggle_wp_hotel_code"
 			name="giggle_wp_hotel_code"
-			value="<?php echo esc_attr( $value ); ?>"
+			value="<?php echo esc_attr( is_string( $value ) ? $value : '' ); ?>"
 			class="regular-text"
 			placeholder="e.g. giggletips"
 			spellcheck="false"
@@ -130,10 +175,7 @@ final class Settings {
 
 			<?php
 			// Show connection status if credentials are set.
-			$api_key    = get_option( 'giggle_wp_api_key', '' );
-			$hotel_code = get_option( 'giggle_wp_hotel_code', '' );
-
-			if ( $api_key && $hotel_code ) {
+			if ( '' !== Credentials::api_key() && '' !== get_option( 'giggle_wp_hotel_code', '' ) ) {
 				self::render_connection_status();
 			}
 			?>
@@ -153,24 +195,23 @@ final class Settings {
 	 * Verify credentials and display a status notice (result cached 5 min).
 	 */
 	private static function render_connection_status(): void {
-		$cached = get_transient( 'giggle_conn' );
+		$cached = get_transient( self::CONN_TRANSIENT );
 
-		if ( false === $cached ) {
-			$api    = Api::from_options();
-			$result = $api->fetch_streams();
+		if ( ! is_array( $cached ) ) {
+			$result = Api::from_options()->fetch_streams();
 
 			$cached = is_wp_error( $result )
 				? [ 'error' => $result->get_error_message() ]
 				: [ 'count' => is_array( $result['streams'] ?? null ) ? count( $result['streams'] ) : 0 ];
 
-			set_transient( 'giggle_conn', $cached, 5 * MINUTE_IN_SECONDS );
+			set_transient( self::CONN_TRANSIENT, $cached, 5 * MINUTE_IN_SECONDS );
 		}
 
 		if ( isset( $cached['error'] ) ) {
 			printf(
 				'<div class="notice notice-error"><p><strong>%s</strong> %s</p></div>',
 				esc_html__( 'Giggle API connection failed:', 'giggle-wp' ),
-				esc_html( $cached['error'] )
+				esc_html( (string) $cached['error'] )
 			);
 		} else {
 			$count = (int) ( $cached['count'] ?? 0 );
@@ -187,22 +228,34 @@ final class Settings {
 	}
 
 	/**
-	 * Delete all giggle_* transients when credentials change.
+	 * Invalidate all cached Giggle data when credentials change.
+	 *
+	 * 1. Bump the cache generation — every cache key changes immediately,
+	 *    which also works with persistent object caches (Redis/Memcached),
+	 *    where transients never reach the options table.
+	 * 2. Remove the now-orphaned rows from the options table, if transients
+	 *    live there, so they do not linger until expiry.
 	 */
 	public static function flush_caches(): void {
+		$generation = (int) get_option( Api::GENERATION_OPTION, 1 );
+		update_option( Api::GENERATION_OPTION, $generation + 1, true );
+		delete_transient( self::CONN_TRANSIENT );
+
+		if ( wp_using_ext_object_cache() ) {
+			return;
+		}
+
 		global $wpdb;
 
-		// Transient keys are dynamically hashed (e.g. giggle_streams_<md5>), so
-		// individual delete_transient() calls aren't possible; a direct, uncached
-		// bulk delete is required to clear them all on credential change.
+		// Transient keys are dynamically hashed (e.g. giggle_wp_streams_<gen>_<md5>),
+		// so individual delete_transient() calls aren't possible.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->query(
 			$wpdb->prepare(
-				"DELETE FROM {$wpdb->options}
-				 WHERE option_name LIKE %s
-				    OR option_name LIKE %s",
-				'_transient_giggle_%',
-				'_transient_timeout_giggle_%'
+				'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s',
+				$wpdb->options,
+				$wpdb->esc_like( '_transient_' . Api::CACHE_PREFIX ) . '%',
+				$wpdb->esc_like( '_transient_timeout_' . Api::CACHE_PREFIX ) . '%'
 			)
 		);
 	}
