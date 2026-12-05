@@ -172,6 +172,7 @@
 		var nextBtn = section.querySelector( '.giggle-events__arrow--next' );
 		if ( ! prevBtn || ! nextBtn ) return;
 
+		var edgeNextBtn = section.querySelector( '.giggle-events__edge-next' );
 		var dotsEl      = section.querySelector( '.giggle-events__dots' );
 		var dotsTrackEl = dotsEl ? dotsEl.querySelector( '.giggle-events__dots-track' ) : null;
 		var stops       = [];
@@ -196,6 +197,10 @@
 			prevBtn.disabled = atStart;
 			nextBtn.classList.toggle( 'is-disabled', atEnd );
 			nextBtn.disabled = atEnd;
+			if ( edgeNextBtn ) {
+				edgeNextBtn.classList.toggle( 'is-disabled', atEnd );
+				edgeNextBtn.disabled = atEnd;
+			}
 		}
 
 		/* Scroll positions that can actually be reached, one per item. */
@@ -312,9 +317,14 @@
 			track.scrollBy( { left: -scrollAmount(), behavior: 'smooth' } );
 		} );
 
-		nextBtn.addEventListener( 'click', function () {
+		function scrollNext() {
 			track.scrollBy( { left: scrollAmount(), behavior: 'smooth' } );
-		} );
+		}
+
+		nextBtn.addEventListener( 'click', scrollNext );
+		if ( edgeNextBtn ) {
+			edgeNextBtn.addEventListener( 'click', scrollNext );
+		}
 
 		/* rAF-throttled scroll handler (no layout thrashing). */
 		var ticking = false;
