@@ -3,12 +3,12 @@
  * Plugin Name:       Giggle WP
  * Plugin URI:        https://www.alpinmarketing.at/wordpress-agentur-hotel-webdesign-tirol/
  * Description:       Display Giggle.tips experiences and events on your WordPress site using a Gutenberg block. Supports schema.org JSON-LD semantic annotations.
- * Version:           26.12.5.12
+ * Version:           26.12.8.1
  * Author:            ALPINMARKETING®
  * Author URI:        https://www.alpinmarketing.at
  * Text Domain:       giggle-wp
  * Domain Path:       /languages
- * Requires at least: 7.1
+ * Requires at least: 7.2
  * Requires PHP:      8.5
  * License:           GPL-2.0+
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GIGGLE_WP_VERSION', '26.12.5.12' );
+define( 'GIGGLE_WP_VERSION', '26.12.8.1' );
 define( 'GIGGLE_WP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GIGGLE_WP_URL', plugin_dir_url( __FILE__ ) );
 

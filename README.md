@@ -21,7 +21,7 @@ A WordPress plugin that embeds [Giggle.tips](https://giggle.tips) experiences an
 
 ## Requirements
 
-- WordPress 7.1+
+- WordPress 7.2+
 - PHP 8.5+
 - A [Giggle.tips](https://giggle.tips) account with an API key
 
